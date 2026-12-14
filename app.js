@@ -419,7 +419,7 @@ const VIEWS = {
   chat: () => isAdmin() ? inbox() : chatBox(false, '<div><h2>Message Wash &amp; Dip</h2></div>'),
 };
 // [view, label, icon, who sees it]
-const NAV = [['overview', 'Overview', 'house', () => !user], ['overview', 'Book a wash', 'house', () => user && !isAdmin()], ['overview', 'Dashboard Report', 'gauge', isAdmin], ['queue', 'Live Queue', 'list', () => true], ['tickets', 'My Tickets', 'ticket', () => user && !isAdmin()], ['customers', 'Customers', 'user', isAdmin], ['chat', 'Chat', 'message', () => user],
+const NAV = [['overview', 'Home', 'house', () => !user], ['overview', 'Book a wash', 'house', () => user && !isAdmin()], ['overview', 'Dashboard Report', 'gauge', isAdmin], ['queue', 'Live Queue', 'list', () => true], ['tickets', 'My Tickets', 'ticket', () => user && !isAdmin()], ['customers', 'Customers', 'user', isAdmin], ['chat', 'Chat', 'message', () => user],
   ['staff', 'Shop Dashboard', 'car', isAdmin], ['admin', 'Settings', 'settings', isAdmin]];
 const navButton = ([view, label, icon], on) => `<button class="nav${on ? ' active' : ''}" data-go="${view}"${attr('aria-current="page"', on)}>${I(icon, 19)}<span>${label}</span>${['chat', 'tickets'].includes(view) ? countSpot(view) : view === teamHome() && role && !on ? countSpot('team') : ''}</button>`;
 const banner = m => m ? `<p class="message${m.err ? ' error' : ''}" data-notice role="${m.err ? 'alert' : 'status'}">${esc(m.text)}</p>` : '';
