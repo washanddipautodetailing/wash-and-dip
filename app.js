@@ -7,6 +7,7 @@ const P = {
   ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
   settings: '<path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
   layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
   chev: '<path d="m9 18 6-6-6-6"/>',
   gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
   car: '<path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/>',
@@ -75,7 +76,7 @@ async function load() {
     get('types', sb.from('vehicle_types').select('*').order('position'));
     get('priceRows', sb.from('service_prices').select('*'));
   }
-  if (user && v !== 'display') {
+  if (user && (v !== 'display' || PAGE !== 'live-queue')) { // the shop's queue screen only needs the queue
     if (!TEAM[v]) get('mine', tickets().eq('customer_id', user.id).order('ticket_no', { ascending: false }).limit(50));
     if (['overview', 'tickets'].includes(v)) get('stamps', sb.from('loyalty_log').select('*').order('id', { ascending: false }));
     get('threads', sb.rpc('chat_threads'));
@@ -168,6 +169,7 @@ function counts() {
     n.completed = D.fresh.filter(t => t.collected_at > s.completed).length;
   }
   if (takesPay()) n.cashier = D.work.filter(t => t.gcash_ref && !t.paid).length; // GCash payments to check, stays until handled
+  n.shop = (n.appointments ?? 0) + (n.cashier ?? 0);
   n.team = (n.appointments ?? 0) + (n.completed ?? 0) + (n.cashier ?? 0) + (isAdmin() ? 0 : chat); // admins read messages under Chat, not in the Shop dashboard
   return n;
 }
@@ -416,12 +418,23 @@ const VIEWS = {
   tickets: () => reminderOptions() + heading('My tickets', 'Follow your vehicle’s progress and check your payment status.') + grace() + loyaltyCard()
     + (D.mine.length ? `<div class="ticket-list">${D.mine.map(myTicket).join('')}</div>` : empty('ticket', 'No tickets yet', '<button class="primary" data-go="overview">Book a wash</button>')),
   customers: () => customersPage(),
+  more: () => morePage(),
   chat: () => isAdmin() ? inbox() : chatBox(false, '<div><h2>Message Wash &amp; Dip</h2></div>'),
 };
 // [view, label, icon, who sees it]
 const NAV = [['overview', 'Home', 'house', () => !user], ['overview', 'Book a wash', 'house', () => user && !isAdmin()], ['overview', 'Dashboard report', 'gauge', isAdmin], ['queue', 'Live queue', 'list', () => true], ['tickets', 'My tickets', 'ticket', () => user && !isAdmin()], ['customers', 'Customers', 'user', isAdmin], ['chat', 'Chat', 'message', () => user],
   ['staff', 'Shop dashboard', 'car', isAdmin], ['admin', 'Settings', 'settings', isAdmin]];
 const navButton = ([view, label, icon], on) => `<button class="nav${on ? ' active' : ''}" data-go="${view}"${attr('aria-current="page"', on)}>${I(icon, 19)}<span>${label}</span>${['chat', 'tickets'].includes(view) ? countSpot(view) : view === teamHome() && role && !on ? countSpot('team') : ''}</button>`;
+// Phones only (style.css hides these on wider screens): the same top row and bottom menu for every account.
+function phoneMenu() {
+  const v = state.view, SHOP = ['staff', 'cashier', 'appointments'];
+  if (isAdmin()) return [['overview', 'Report', 'gauge'], ['staff', 'Shop', 'car', 'shop', SHOP.includes(v)], ['customers', 'Customers', 'user'], ['chat', 'Chat', 'message', 'chat'], ['more', 'More', 'menu', 'completed', !['overview', 'customers', 'chat', ...SHOP].includes(v)]];
+  if (role === 'staff') return [['staff', 'Jobs', 'car', '', v === 'staff' || v === 'shop'], ['appointments', 'Appointments', 'calendar', 'appointments'], ['messages', 'Messages', 'message', 'messages'], ['completed', 'Completed', 'check', 'completed']];
+  if (role === 'cashier') return [['cashier', 'Payments', 'card', 'cashier'], ['messages', 'Messages', 'message', 'messages'], ['display', 'Queue display', 'list']];
+  return NAV.filter(n => n[3]()).map(([view, label, icon]) => [view, label, icon, ['chat', 'tickets'].includes(view) ? view : '', view === v || view === 'queue' && v === 'display']);
+}
+const phoneBar = signOut => `<header class="phone-bar"><button class="brand" data-go="${role && !isAdmin() ? teamHome() : 'overview'}" aria-label="Wash &amp; Dip Autodetailing home"><img src="wash-and-dip-logo.jpeg" alt="" width="1024" height="1024"></button><strong>Wash &amp; Dip</strong>${signOut}</header>
+  <nav class="phone-nav" aria-label="Main navigation">${phoneMenu().map(([view, label, icon, count, on = view === state.view]) => `<button data-go="${view}"${attr('aria-current="page"', on)}>${I(icon, 22)}<span>${label}</span>${count ? countSpot(count) : ''}</button>`).join('')}</nav>`;
 const banner = m => m ? `<p class="message${m.err ? ' error' : ''}" data-notice role="${m.err ? 'alert' : 'status'}">${esc(m.text)}</p>` : '';
 const teamHome = () => role === 'cashier' ? 'cashier' : PAGE === 'shop' ? 'shop' : 'staff';
 
@@ -432,7 +445,7 @@ function checkView() {
   if (role && !isAdmin()) { if (!TEAM[v]?.allowed()) state.view = teamHome(); } // staff and cashiers only ever see the Shop dashboard
   else if (needsProfile()) state.view = 'profile';
   else if (user && (v === 'signin' || v === 'profile')) state.view = role && PAGE !== 'home' ? teamHome() : 'overview';
-  else if (v === 'customers' && !isAdmin()) state.view = user ? 'overview' : 'signin';
+  else if ((v === 'customers' || v === 'more') && !isAdmin()) state.view = user ? 'overview' : 'signin';
   else if (TEAM[v] ? !TEAM[v].allowed() : ['tickets', 'chat', 'profile'].includes(v) && !user) state.view = user ? (role ? teamHome() : 'overview') : 'signin';
 }
 let lastHtml = null;
@@ -448,12 +461,13 @@ function render(force) {
   if (v === 'display') html = queueDisplay();
   else if (team) html = `<div class="shop-display-shell"><main>${teamBar(signOut)}<div class="content">${messages}${teamPage()}</div></main></div>`;
   else {
-    const nav = NAV.filter(n => n[3]()), label = nav.find(n => n[0] === v)?.[1] ?? { tickets: 'My tickets', reset: 'New password', profile: 'Your profile' }[v] ?? 'Sign in';
+    const nav = NAV.filter(n => n[3]()), label = nav.find(n => n[0] === v)?.[1] ?? { tickets: 'My tickets', more: 'More', reset: 'New password', profile: 'Your profile' }[v] ?? 'Sign in';
     html = `<div class="shell"><aside class="sidebar"><button class="brand" data-go="overview" aria-label="Wash &amp; Dip Autodetailing home"><img src="wash-and-dip-logo.jpeg" alt="Wash &amp; Dip Autodetailing" width="1024" height="1024"></button>
     <nav aria-label="Main navigation">${nav.map(n => navButton(n, n[0] === v)).join('')}</nav></aside>
     <main><header class="topbar"><div class="breadcrumb">${I('layers', 16)}<span>Wash &amp; Dip</span>${I('chev', 14)}<strong>${label}</strong></div><div class="topbar-actions"><button class="live" data-go="queue"><i${attr('class="offline"', state.offline || !D.queue)}></i>${state.offline ? 'Reconnecting' : D.queue ? 'Queue live' : 'Connecting'}</button>${signOut}</div></header>
     <div class="content">${reminders()}${messages}${VIEWS[v]()}</div></main></div>`;
   }
+  if (ready) html = phoneBar(signOut) + html;
   if (html === lastHtml && !force) return paintCounts();
   lastHtml = html;
   const root = document.getElementById('root'), was = document.activeElement, focus = was?.form?.dataset.key && was.name ? [was.form.dataset.key, was.name, was.value] : null;
@@ -476,6 +490,7 @@ function render(force) {
   paintCounts();
 }
 function go(view) {
+  if (PAGE === 'live-queue') history.replaceState(null, '', role ? '?page=team' : '?'); // so reloading doesn't jump back to the queue screen
   Object.assign(state, { view, notice: null, editing: null });
   if (view === 'admin') Object.assign(state, { reportDate: manilaDay(Date.now()), expense: null }); // so an expense isn't saved to an old report date by mistake
   if (view === 'chat' || view === 'messages') Object.assign(D, { chat: [], threadTickets: [] }), Object.assign(state, { search: '', person: null, thread: view === 'messages' && role === 'cashier' ? user.id : null });

@@ -7,15 +7,23 @@ const teamBar = signOut => state.view === 'shop' && PAGE === 'shop'
   ${isAdmin() ? `<nav class="team-topbar-nav" aria-label="Team navigation">${navButton([teamHome(), 'Shop dashboard', 'car'], state.view !== 'admin')}${navButton(['admin', 'Settings', 'settings'], state.view === 'admin')}</nav>` : ''}
   <div class="topbar-actions"><div class="team-session-actions">${isAdmin() ? `<a class="outline" href="?page=home">${I('house', 16)}Home page${countSpot('chat')}</a>` : ''}${signOut}</div></div></header>`;
 
+// Admin on a phone: the pages that don't fit in the bottom menu.
+function morePage() {
+  const row = ([view, label, icon, count]) => `<button data-go="${view}">${I(icon, 20)}<span>${label}</span>${count ? countSpot(count) : ''}${I('chev', 18)}</button>`;
+  return heading('More') + `<div class="panel more-list">${[['completed', 'Completed tickets', 'check', 'completed'], ['archived', 'Archived tickets', 'archive'], ['queue', 'Live queue', 'list']].map(row).join('')}
+    <a href="?page=shop">${I('car', 20)}<span>Shop live view</span>${I('chev', 18)}</a>${row(['admin', 'Settings', 'settings'])}</div>`;
+}
+
 function teamPage() {
   const v = state.view, page = TEAM[v];
   if (v === 'shop' && PAGE === 'shop') return heading('Shop live view') + page.draw();
   if (v === 'admin') return heading('Settings', 'Record expenses and manage the team, services and prices.') + page.draw();
-  const tab = ([view, label, icon]) => `<button type="button" class="${v === view ? 'primary' : 'outline'}" aria-pressed="${v === view}" data-go="${view}">${I(icon)}${label}${['cashier', 'appointments', 'messages', 'completed'].includes(view) ? countSpot(view) : ''}</button>`;
+  const phoneTabs = isAdmin() && ['staff', 'cashier', 'appointments'].includes(v);
+  const tab = ([view, label, icon]) => `<button type="button" class="${v === view ? 'primary' : 'outline'}${['completed', 'archived'].includes(view) ? ' wide-only' : ''}" aria-pressed="${v === view}" data-go="${view}">${I(icon)}${label}${['cashier', 'appointments', 'messages', 'completed'].includes(view) ? countSpot(view) : ''}</button>`;
   const tabs = [['staff', 'Jobs', 'car'], ['cashier', 'Payments', 'card'], ['appointments', 'Appointments', 'calendar'], ['messages', 'Messages', 'message'], ['completed', 'Completed tickets', 'check'], ['archived', 'Archived tickets', 'archive']];
-  return heading('Shop dashboard', { staff: 'Manage the queue, assign staff, and update jobs.', cashier: 'Record in-person payments and verify GCash transfers.' }[v])
-    + `<nav class="shop-dashboard-views" aria-label="Shop dashboard views">${tabs.filter(t => TEAM[t[0]].allowed()).map(tab).join('')}
-    ${role !== 'staff' ? `<a class="outline" href="?page=live-queue" target="_blank" rel="noopener">${I('list')}Queue display</a>` : ''}${isAdmin() ? `<a class="outline" href="?page=shop" target="_blank" rel="noopener">${I('car')}Shop live view</a>` : ''}</nav>${page.draw()}`;
+  return heading(phoneTabs ? 'Shop dashboard' : `<span class="wide-only">Shop dashboard</span><span class="phone-only">${v === 'staff' ? 'Jobs' : tabs.find(t => t[0] === v)?.[1] ?? 'Shop dashboard'}</span>`, { staff: 'Manage the queue, assign staff, and update jobs.', cashier: 'Record in-person payments and verify GCash transfers.' }[v])
+    + `<nav class="shop-dashboard-views ${phoneTabs ? 'phone-tabs' : 'wide-only'}" aria-label="Shop dashboard views">${tabs.filter(t => TEAM[t[0]].allowed()).map(tab).join('')}
+    ${role !== 'staff' ? `<a class="outline wide-only" href="?page=live-queue" target="_blank" rel="noopener">${I('list')}Queue display</a>` : ''}${isAdmin() ? `<a class="outline wide-only" href="?page=shop" target="_blank" rel="noopener">${I('car')}Shop live view</a>` : ''}</nav>${page.draw()}`;
 }
 
 // ---------- Jobs ----------
