@@ -261,7 +261,7 @@ function queuePanel(home) {
   <div class="queue-stats"><div><span>${I('car', 15)} Waiting</span><strong>${count('waiting')}</strong></div><div><span>${I('drops', 15)} In service</span><strong>${count('washing')}</strong></div></div>
   ${(home ? list.slice(0, 3) : list).map(t => `<div class="queue-row"><b>${no(t.ticket_no)}</b>${status(t)}</div>`).join('') || `<div class="empty">${I('car', 24)}<b>${D.queue ? 'The queue is clear' : 'Connecting to the queue'}</b>${D.queue ? '<small>Join the queue to get a ticket.</small>' : ''}</div>`}
   ${home ? `<button class="outline full" data-go="queue">View full queue ${I('chev', 16)}</button>` : ''}
-  <a class="outline full" href="?page=live-queue" target="_blank" rel="noopener">Open queue display <span class="new-tab-label">(new tab)</span></a></section>`;
+  <a class="outline full" href="?page=live-queue">Open queue display</a></section>`;
 }
 const stamp = on => `<span class="loyalty-stamp${on ? ' earned' : ''}">${on ? '<img class="loyalty-stamp-logo" src="wash-and-dip-logo.jpeg" alt="" width="1024" height="1024">' : I('stamp', 18)}</span>`;
 const loyaltyPromo = () => `<section class="panel loyalty-card loyalty-promo"><div class="loyalty-promo-copy"><h2>5 stamps. <span>One wash on us.</span></h2>
@@ -443,7 +443,7 @@ function render(force) {
   markSeen();
   const v = state.view, team = !!TEAM[v];
   const messages = banner(state.offline && { err: true, text: state.offline }) + banner(state.notice);
-  const signOut = user ? '<button class="outline" data-act="signout">Sign out</button>' : '<button class="primary" data-act="signin">Customer sign in</button>';
+  const signOut = user ? '<button class="outline" data-act="signout">Sign out</button>' : '<button class="primary" data-act="signin">Sign in</button>';
   let html;
   if (v === 'display') html = queueDisplay();
   else if (team) html = `<div class="shop-display-shell"><main>${teamBar(signOut)}<div class="content">${messages}${teamPage()}</div></main></div>`;
