@@ -280,7 +280,7 @@ function loyaltyCard() {
 }
 const hero = btn => `<section class="hero"><div class="hero-copy"><span class="hero-label">${I('gauge', 16)} WASH &amp; DIP AUTODETAILING</span><h1>Book your<br><em>car wash.</em></h1><p>Choose a service, join the queue, and check when your vehicle is ready.</p>${btn}</div></section>`;
 
-const publicOverview = () => hero(`<div class="loyalty-promo-actions"><button class="primary" data-act="signin" data-mode="signup">${I('ticket')} Create an account to book</button><button class="outline" data-act="signin">Sign in</button></div>`) + loyaltyPromo();
+const publicOverview = () => hero(`<button class="primary" data-act="signin" data-mode="signup">${I('ticket')} Create an account to book</button>`) + loyaltyPromo();
 function overview() {
   if (!user) return publicOverview();
   if (isAdmin()) return shopReport();
