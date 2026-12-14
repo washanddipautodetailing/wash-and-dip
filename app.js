@@ -278,20 +278,9 @@ function loyaltyCard() {
   <p>${free ? `<strong>${free === 1 ? 'Free car wash available' : free + ' free car washes available'}</strong><br>On your next visit, book a Car Wash and apply your reward to the ticket before paying. Add-ons are charged separately.` : `${left} ${left === 1 ? 'stamp' : 'stamps'} to your next free car wash.`}</p></div>
   ${earned.length ? `<details class="loyalty-history" data-k="stamps"><summary>Recent stamps</summary><ul>${earned.slice(0, 10).map(s => `<li><span>${no(s.ticket_no)}</span><time>${when.format(new Date(s.created_at))}</time></li>`).join('')}</ul></details>` : ''}</section>`;
 }
-const infoRow = (icon, label, value, href) => value ? `<div class="queue-row"><span>${I(icon, 16)} ${label}</span>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener"><strong>${esc(value)}</strong></a>` : `<strong>${esc(value)}</strong>`}</div>` : '';
-const shopPanel = () => `<section class="panel">${title('house', 'Visit the shop', 'Walk in or join the queue online.')}
-  ${infoRow('clock', 'Hours', SHOP.hours)}${infoRow('pin', 'Address', SHOP.address, SHOP.mapUrl)}${infoRow('phone', 'Phone', SHOP.phone, SHOP.phone && 'tel:' + SHOP.phone.replace(/\s/g, ''))}${infoRow('message', 'Facebook', SHOP.facebook && 'Message us', SHOP.facebook)}
-  ${infoRow('card', 'GCash', [SHOP.gcashNumber, SHOP.gcashName].filter(Boolean).join(' · '))}
-  <p class="payment-note">${I('card', 16)} Pay at the shop or via GCash</p></section>`;
 const hero = btn => `<section class="hero"><div class="hero-copy"><span class="hero-label">${I('gauge', 16)} WASH &amp; DIP AUTODETAILING</span><h1>Book your<br><em>car wash.</em></h1><p>Choose a service, join the queue, and check when your vehicle is ready.</p>${btn}</div></section>`;
 
-function publicOverview() {
-  const s = D.services.find(x => x.id === typed('prices', 'service')) ?? D.services.find(x => rowsOf(x.id).length);
-  return hero(`<button class="primary" data-act="signin">${I('ticket')} Sign in to book</button>`) + loyaltyPromo() + `<div class="dashboard"><section class="panel booking">${title('car', 'Services &amp; prices', 'Pick a service to see prices by vehicle size.')}
-  <form data-key="prices">${picker('prices').service}</form>${s ? rowsOf(s.id).map(r => `<div class="queue-row"><span>${esc(r.name)}</span><strong>${peso(r.price)}</strong></div>`).join('') : ''}
-  <div class="checkout"><div><span>Ready to book?</span><strong>Get a queue ticket</strong></div><button class="primary" data-act="signin">${I('ticket')} Sign in to book</button></div></section>
-  <div class="right-column">${queuePanel(true)}${shopPanel()}</div></div>`;
-}
+const publicOverview = () => hero(`<div class="loyalty-promo-actions"><button class="primary" data-act="signin" data-mode="signup">${I('ticket')} Create an account to book</button><button class="outline" data-act="signin">Sign in</button></div>`) + loyaltyPromo();
 function overview() {
   if (!user) return publicOverview();
   if (isAdmin()) return shopReport();
@@ -510,7 +499,7 @@ document.addEventListener('click', async e => {
   if (TEAM_ACTS[b.dataset.act]) return TEAM_ACTS[b.dataset.act](b, id);
   switch (b.dataset.act) {
     case 'scroll': document.getElementById('booking').scrollIntoView({ behavior: 'smooth' }); break;
-    case 'signin': state.authMode = 'signin'; go('signin'); break;
+    case 'signin': state.authMode = b.dataset.mode ?? 'signin'; go('signin'); break;
     case 'authmode': keepTyped(); state.authMode = b.dataset.mode; state.notice = null; render(); break;
     case 'notify': await Notification.requestPermission(); render(); break;
     case 'signout': await sb?.auth.signOut(); break;
