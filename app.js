@@ -168,7 +168,7 @@ function counts() {
     n.completed = D.fresh.filter(t => t.collected_at > s.completed).length;
   }
   if (takesPay()) n.cashier = D.work.filter(t => t.gcash_ref && !t.paid).length; // GCash payments to check, stays until handled
-  n.team = (n.appointments ?? 0) + (n.completed ?? 0) + (n.cashier ?? 0) + (isAdmin() ? 0 : chat); // admins read messages under Chat, not in the Shop Dashboard
+  n.team = (n.appointments ?? 0) + (n.completed ?? 0) + (n.cashier ?? 0) + (isAdmin() ? 0 : chat); // admins read messages under Chat, not in the Shop dashboard
   return n;
 }
 const countSpot = name => `<b class="count" data-count="${name}"></b>`;
@@ -278,7 +278,7 @@ function loyaltyCard() {
   <p>${free ? `<strong>${free === 1 ? 'Free car wash available' : free + ' free car washes available'}</strong><br>On your next visit, book a Car Wash and apply your reward to the ticket before paying. Add-ons are charged separately.` : `${left} ${left === 1 ? 'stamp' : 'stamps'} to your next free car wash.`}</p></div>
   ${earned.length ? `<details class="loyalty-history" data-k="stamps"><summary>Recent stamps</summary><ul>${earned.slice(0, 10).map(s => `<li><span>${no(s.ticket_no)}</span><time>${when.format(new Date(s.created_at))}</time></li>`).join('')}</ul></details>` : ''}</section>`;
 }
-const hero = btn => `<section class="hero"><div class="hero-copy"><span class="hero-label">${I('gauge', 16)} WASH &amp; DIP AUTODETAILING</span><h1>Book your<br><em>car wash.</em></h1><p>Choose a service, join the queue, and check when your vehicle is ready.</p>${btn}</div></section>`;
+const hero = btn => `<section class="hero"><div class="hero-copy"><span class="hero-label">${I('gauge', 16)} Wash &amp; Dip Autodetailing</span><h1>Book your<br><em>car wash.</em></h1><p>Choose a service, join the queue, and check when your vehicle is ready.</p>${btn}</div></section>`;
 
 const publicOverview = () => hero(`<button class="primary" data-act="signin" data-mode="signup">${I('ticket')} Create an account to book</button>`) + loyaltyPromo();
 function overview() {
@@ -288,7 +288,7 @@ function overview() {
   const kind = (value, icon, label) => `<label><input type="radio" name="kind" value="${value}" data-redraw${attr('checked', later === (value === 'appointment'))}>${I(icon)}<span>${label}</span></label>`;
   return hero(`<button class="primary" data-act="scroll">${I('ticket')} Get a queue ticket</button>`) + loyaltyPromo() + `<div class="dashboard"><section class="panel booking" id="booking">${title('car', 'Join the queue', 'Choose your service and enter your vehicle details.')}
   <form data-form="book" data-key="book"><fieldset class="booking-type"><legend>Booking type</legend><div class="booking-type-options">${kind('walk-in', 'list', 'Join the live queue')}${kind('appointment', 'calendar', 'Schedule an appointment')}</div></fieldset>
-  ${later ? '<label class="service-field">Preferred appointment date and time<input name="at" type="datetime-local" required><small class="field-hint">Philippine time. Wait for confirmation in My Tickets before heading to the shop.</small></label>' : ''}
+  ${later ? '<label class="service-field">Preferred appointment date and time<input name="at" type="datetime-local" required><small class="field-hint">Philippine time. Wait for confirmation in My tickets before heading to the shop.</small></label>' : ''}
   ${b.html}${grace()}<div class="checkout"><div><span>Total</span><strong>${peso(b.price)}</strong></div><button class="primary">${I('ticket')} ${later ? 'Request appointment' : 'Join queue'}</button></div>
   <p class="payment-note">${I('card', 16)} Pay at the shop or via GCash</p></form></section>
   <div class="right-column">${queuePanel(true)}<div class="panel note">${I('clock', 22)}<div><h3>Check before heading over</h3><p>See how many vehicles are waiting and follow your ticket from check-in to pickup.</p></div></div></div></div>`;
@@ -419,8 +419,8 @@ const VIEWS = {
   chat: () => isAdmin() ? inbox() : chatBox(false, '<div><h2>Message Wash &amp; Dip</h2></div>'),
 };
 // [view, label, icon, who sees it]
-const NAV = [['overview', 'Home', 'house', () => !user], ['overview', 'Book a wash', 'house', () => user && !isAdmin()], ['overview', 'Dashboard Report', 'gauge', isAdmin], ['queue', 'Live Queue', 'list', () => true], ['tickets', 'My Tickets', 'ticket', () => user && !isAdmin()], ['customers', 'Customers', 'user', isAdmin], ['chat', 'Chat', 'message', () => user],
-  ['staff', 'Shop Dashboard', 'car', isAdmin], ['admin', 'Settings', 'settings', isAdmin]];
+const NAV = [['overview', 'Home', 'house', () => !user], ['overview', 'Book a wash', 'house', () => user && !isAdmin()], ['overview', 'Dashboard report', 'gauge', isAdmin], ['queue', 'Live queue', 'list', () => true], ['tickets', 'My tickets', 'ticket', () => user && !isAdmin()], ['customers', 'Customers', 'user', isAdmin], ['chat', 'Chat', 'message', () => user],
+  ['staff', 'Shop dashboard', 'car', isAdmin], ['admin', 'Settings', 'settings', isAdmin]];
 const navButton = ([view, label, icon], on) => `<button class="nav${on ? ' active' : ''}" data-go="${view}"${attr('aria-current="page"', on)}>${I(icon, 19)}<span>${label}</span>${['chat', 'tickets'].includes(view) ? countSpot(view) : view === teamHome() && role && !on ? countSpot('team') : ''}</button>`;
 const banner = m => m ? `<p class="message${m.err ? ' error' : ''}" data-notice role="${m.err ? 'alert' : 'status'}">${esc(m.text)}</p>` : '';
 const teamHome = () => role === 'cashier' ? 'cashier' : PAGE === 'shop' ? 'shop' : 'staff';
@@ -429,7 +429,7 @@ const teamHome = () => role === 'cashier' ? 'cashier' : PAGE === 'shop' ? 'shop'
 function checkView() {
   const v = state.view;
   if (v === 'display' || v === 'reset') return;
-  if (role && !isAdmin()) { if (!TEAM[v]?.allowed()) state.view = teamHome(); } // staff and cashiers only ever see the Shop Dashboard
+  if (role && !isAdmin()) { if (!TEAM[v]?.allowed()) state.view = teamHome(); } // staff and cashiers only ever see the Shop dashboard
   else if (needsProfile()) state.view = 'profile';
   else if (user && (v === 'signin' || v === 'profile')) state.view = role && PAGE !== 'home' ? teamHome() : 'overview';
   else if (v === 'customers' && !isAdmin()) state.view = user ? 'overview' : 'signin';
@@ -448,7 +448,7 @@ function render(force) {
   if (v === 'display') html = queueDisplay();
   else if (team) html = `<div class="shop-display-shell"><main>${teamBar(signOut)}<div class="content">${messages}${teamPage()}</div></main></div>`;
   else {
-    const nav = NAV.filter(n => n[3]()), label = nav.find(n => n[0] === v)?.[1] ?? { tickets: 'My Tickets', reset: 'New password', profile: 'Your profile' }[v] ?? 'Sign in';
+    const nav = NAV.filter(n => n[3]()), label = nav.find(n => n[0] === v)?.[1] ?? { tickets: 'My tickets', reset: 'New password', profile: 'Your profile' }[v] ?? 'Sign in';
     html = `<div class="shell"><aside class="sidebar"><button class="brand" data-go="overview" aria-label="Wash &amp; Dip Autodetailing home"><img src="wash-and-dip-logo.jpeg" alt="Wash &amp; Dip Autodetailing" width="1024" height="1024"></button>
     <nav aria-label="Main navigation">${nav.map(n => navButton(n, n[0] === v)).join('')}</nav></aside>
     <main><header class="topbar"><div class="breadcrumb">${I('layers', 16)}<span>Wash &amp; Dip</span>${I('chev', 14)}<strong>${label}</strong></div><div class="topbar-actions"><button class="live" data-go="queue"><i${attr('class="offline"', state.offline || !D.queue)}></i>${state.offline ? 'Reconnecting' : D.queue ? 'Queue live' : 'Connecting'}</button>${signOut}</div></header>
@@ -542,7 +542,7 @@ const FORMS = {
     }, null, 'book');
     if (!ok) return;
     go('tickets');
-    state.notice = { text: at ? `Appointment requested. Check My Tickets for confirmation. Your ticket is ${no(number)}.` : `You're in the queue. Your ticket is ${no(number)}.` };
+    state.notice = { text: at ? `Appointment requested. Check My tickets for confirmation. Your ticket is ${no(number)}.` : `You're in the queue. Your ticket is ${no(number)}.` };
     render();
   },
   addon: (f, id) => act(id, 'add-service', picked(f), 'Service added and total updated.', f.dataset.key),

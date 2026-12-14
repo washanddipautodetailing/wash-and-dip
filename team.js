@@ -4,8 +4,8 @@
 const teamBar = signOut => state.view === 'shop' && PAGE === 'shop'
   ? `<header class="topbar"><div class="breadcrumb">${I('layers', 16)}<span>Wash &amp; Dip</span>${I('chev', 14)}<strong>Shop live view</strong></div><div class="topbar-actions"><a class="outline" href="?page=team">Team view</a>${signOut}</div></header>`
   : `<header class="topbar team-topbar"><img class="team-logo team-topbar-logo" src="wash-and-dip-logo.jpeg" alt="Wash &amp; Dip Autodetailing" width="1024" height="1024">
-  ${isAdmin() ? `<nav class="team-topbar-nav" aria-label="Team navigation">${navButton([teamHome(), 'Shop Dashboard', 'car'], state.view !== 'admin')}${navButton(['admin', 'Settings', 'settings'], state.view === 'admin')}</nav>` : ''}
-  <div class="topbar-actions"><div class="team-session-actions">${isAdmin() ? `<a class="outline" href="?page=home">${I('house', 16)}Home Page${countSpot('chat')}</a>` : ''}${signOut}</div></div></header>`;
+  ${isAdmin() ? `<nav class="team-topbar-nav" aria-label="Team navigation">${navButton([teamHome(), 'Shop dashboard', 'car'], state.view !== 'admin')}${navButton(['admin', 'Settings', 'settings'], state.view === 'admin')}</nav>` : ''}
+  <div class="topbar-actions"><div class="team-session-actions">${isAdmin() ? `<a class="outline" href="?page=home">${I('house', 16)}Home page${countSpot('chat')}</a>` : ''}${signOut}</div></div></header>`;
 
 function teamPage() {
   const v = state.view, page = TEAM[v];
@@ -13,7 +13,7 @@ function teamPage() {
   if (v === 'admin') return heading('Settings', 'Record expenses and manage the team, services and prices.') + page.draw();
   const tab = ([view, label, icon]) => `<button type="button" class="${v === view ? 'primary' : 'outline'}" aria-pressed="${v === view}" data-go="${view}">${I(icon)}${label}${['cashier', 'appointments', 'messages', 'completed'].includes(view) ? countSpot(view) : ''}</button>`;
   const tabs = [['staff', 'Jobs', 'car'], ['cashier', 'Payments', 'card'], ['appointments', 'Appointments', 'calendar'], ['messages', 'Messages', 'message'], ['completed', 'Completed tickets', 'check'], ['archived', 'Archived tickets', 'archive']];
-  return heading('Shop Dashboard', { staff: 'Manage the queue, assign staff, and update jobs.', cashier: 'Record in-person payments and verify GCash transfers.' }[v])
+  return heading('Shop dashboard', { staff: 'Manage the queue, assign staff, and update jobs.', cashier: 'Record in-person payments and verify GCash transfers.' }[v])
     + `<nav class="shop-dashboard-views" aria-label="Shop dashboard views">${tabs.filter(t => TEAM[t[0]].allowed()).map(tab).join('')}
     ${role !== 'staff' ? `<a class="outline" href="?page=live-queue" target="_blank" rel="noopener">${I('list')}Queue display</a>` : ''}${isAdmin() ? `<a class="outline" href="?page=shop" target="_blank" rel="noopener">${I('car')}Shop live view</a>` : ''}</nav>${page.draw()}`;
 }
@@ -114,7 +114,7 @@ function searchInbox(text) {
 const barList = rows => { const top = Math.max(1, ...rows.map(r => r.n)); return `<ul class="bars">${rows.map(r => `<li title="${esc(r.label)}: ${r.text}"><span>${esc(r.label)}</span><i><b style="width:${r.n / top * 100}%"></b></i><strong>${r.text}</strong></li>`).join('')}</ul>`; };
 function shopReport() {
   const cash = n => n % 1 ? money(n) : peso(n); // centavos only when there are some
-  const top = heading('Dashboard Report', 'How the shop is doing today and over the last 7 days.');
+  const top = heading('Dashboard report', 'How the shop is doing today and over the last 7 days.');
   if (!D.week) return top + '<p class="panel">Loading report…</p>';
   const { payments, expenses } = D.week, c = counts();
   const days = [6, 5, 4, 3, 2, 1, 0].map(i => manilaDay(Date.now() - i * 864e5)), today = days[6];
