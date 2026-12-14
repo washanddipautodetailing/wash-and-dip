@@ -209,17 +209,18 @@ function expensesPanel() {
 const ROLES = { staff: 'Staff (jobs, appointments, messages)', cashier: 'Cashier (payments only)', admin: 'Admin (everything)' };
 const roleOptions = now => Object.entries(ROLES).map(([k, label]) => `<option value="${k}"${attr('selected', k === now)}>${label}</option>`).join('');
 // Shown as plain text on purpose: the admin has to pass it on to the person.
+const teamName = m => `<form class="assignment team-name" data-form="teamname" data-key="teamname:${esc(m.email)}" data-id="${esc(m.email)}">${nameField('Name shown in messages', m.name ?? '', 60)}<button class="outline">Save name</button></form>`;
 const passwordField = (label, required) => `<label class="service-field">${label}<input name="password" minlength="8" maxlength="72" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="8 or more characters"${attr('required', required)}></label>`;
 function teamRow(m) {
-  if (m.email.toLowerCase() === user.email?.toLowerCase()) return `<div class="queue-row team-row"><b>${esc(m.email)}</b><span class="status">You · Admin</span></div>`;
+  if (m.email.toLowerCase() === user.email?.toLowerCase()) return `<div class="queue-row team-row"><b>${esc(m.email)}</b><span class="status">You · Admin</span></div>${teamName(m)}`;
   const open = state.passwordFor === m.email;
   return `<div class="queue-row team-row"><b>${esc(m.email)}</b><div class="job-actions"><select name="team-role" data-email="${esc(m.email)}" aria-label="Role of ${esc(m.email)}">${roleOptions(m.role)}</select>
-  <button type="button" class="outline" data-act="password" data-id="${open ? '' : esc(m.email)}" aria-expanded="${open}">${open ? 'Close' : 'Set password'}</button><button type="button" class="outline delete-ticket" data-act="offteam" data-id="${esc(m.email)}">Remove</button></div></div>
+  <button type="button" class="outline" data-act="password" data-id="${open ? '' : esc(m.email)}" aria-expanded="${open}">${open ? 'Close' : 'Set password'}</button><button type="button" class="outline delete-ticket" data-act="offteam" data-id="${esc(m.email)}">Remove</button></div></div>${teamName(m)}
   ${open ? `<form class="assignment ticket-editor" data-form="password" data-key="password" data-id="${esc(m.email)}">${passwordField('New password for ' + esc(m.email), true)}<button class="primary">Save password</button><p class="payment-note">If they already have an account, this replaces their old password.</p></form>` : ''}`;
 }
 const teamPanel = () => `<details class="panel staff-prices" data-k="team"><summary>Team</summary><p class="payment-note">They sign in with this exact email address, then see their dashboard. You can't change your own role here.</p>
   ${D.team.map(teamRow).join('')}
-  <form class="assignment" data-form="teamadd" data-key="teamadd"><label class="service-field">Email<input name="email" type="email" maxlength="200" autocomplete="off" required></label>${passwordField('Password (optional)', false)}<label class="service-field">Role<select name="role">${roleOptions('staff')}</select></label><button class="primary">Add to team</button></form>
+  <form class="assignment" data-form="teamadd" data-key="teamadd">${nameField('Name', '', 60)}<label class="service-field">Email<input name="email" type="email" maxlength="200" autocomplete="off" required></label>${passwordField('Password (optional)', false)}<label class="service-field">Role<select name="role">${roleOptions('staff')}</select></label><button class="primary">Add to team</button></form>
   <p class="payment-note">Set a password and they can sign in right away. Leave it empty and they create their own account with this email.</p></details>`;
 
 const nameField = (label, value, max) => `<label class="service-field">${label}<input name="name" value="${esc(value)}" maxlength="${max}" required></label>`;
@@ -337,12 +338,13 @@ const TEAM_FORMS = {
   teamadd: f => {
     const email = f.email.value.trim().toLowerCase(), password = f.password.value, role = f.role.value;
     return run(async () => {
-      const added = await sb.from('staff').insert({ email, role });
+      const added = await sb.from('staff').insert({ email, role, name: f.elements.name.value.trim() });
       if (added.error || !password) return added;
       const { error } = await setPassword(email, password);
       return { error: error && { message: `${email} is on the team, but the password was not set. ${error.message}` } };
     }, password ? `${email} can now sign in with the password you set.` : 'Added to the team.', 'teamadd');
   },
+  teamname: (f, email) => run(() => sb.rpc('set_team_name', { p_email: email, p_name: f.elements.name.value.trim() }), 'Name saved. Messages now show it.', f.dataset.key),
   password: async (f, email) => { if (await run(() => setPassword(email, f.password.value), `Password saved. ${email} can now sign in with it.`, 'password')) { state.passwordFor = null; render(); } },
   rename: (f, id) => edit(() => sb.from('vehicle_types').update({ name: f.elements.name.value.trim() }).eq('id', id), 'Vehicle type saved.', f.dataset.key),
   addtype: f => edit(() => sb.from('vehicle_types').insert({ name: f.elements.name.value.trim(), position: nextPosition('vehicle_types') }), 'Vehicle type added. Set its prices under each service.', 'addtype'),

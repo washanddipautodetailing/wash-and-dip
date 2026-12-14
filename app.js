@@ -99,7 +99,7 @@ async function load() {
     if (role) get('work', tickets().in('status', [...APPOINTMENT, ...ACTIVE]).order('queued_at').order('ticket_no'));
     if (doesJobs()) get('fresh', sb.from('tickets').select('ticket_no,collected_at').eq('status', 'collected').eq('archived', false).gt('collected_at', seen().completed).limit(100));
     const thread = inInbox() ? state.thread : v === 'chat' ? user.id : null;
-    if (thread) get('chat', sb.from('messages').select('*').eq('customer_id', thread).order('id', { ascending: false }).limit(200), x => x.reverse());
+    if (thread) get('chat', sb.rpc('chat_messages', { p_customer: thread }), x => x.reverse());
     if (inInbox()) {
       if (isAdmin()) get('people', sb.rpc('chat_people', { p_search: state.search }));
       if (thread) get('threadTickets', tickets().eq('customer_id', thread).order('ticket_no', { ascending: false }).limit(10));
@@ -330,8 +330,10 @@ function notify() {
 // One conversation. `shop` = writing on behalf of the shop; otherwise it's the person's own conversation.
 function chatBox(shop, head) {
   const key = 'chat:' + (shop ? state.thread : 'me');
+  // The name may be missing: on older messages, or when someone has no name yet.
+  const sender = m => !m.from_shop ? esc(m.sender_name || (shop ? chatWith().name || 'Customer' : 'You')) : m.team ? esc(m.sender_name || 'Admin') : (m.sender_name ? esc(m.sender_name) + ' · ' : '') + 'Wash &amp; Dip';
   return `<section class="panel shop-chat"><header class="chat-header">${head}</header><div class="chat-log" role="log" aria-label="Messages" tabindex="0">
-  ${D.chat.map(m => `<article class="chat-bubble${m.from_shop === shop ? ' chat-own' : ''}"><small>${!m.from_shop ? (shop ? esc(chatWith().name || 'Customer') : 'You') : m.team ? 'Admin' : 'Wash &amp; Dip'} · ${when.format(new Date(m.created_at))}</small><p>${esc(m.body)}</p></article>`).join('') || '<p class="chat-empty-text">No messages yet.</p>'}</div>
+  ${D.chat.map(m => `<article class="chat-bubble${m.from_shop === shop ? ' chat-own' : ''}"><small>${sender(m)} · ${when.format(new Date(m.created_at))}</small><p>${esc(m.body)}</p></article>`).join('') || '<p class="chat-empty-text">No messages yet.</p>'}</div>
   <form class="chat-compose" data-form="chat" data-key="${key}"><label>${shop ? 'Reply' : 'Message'}<textarea name="body" required maxlength="1000" rows="3" placeholder="${shop ? 'Write a reply' : 'Write your message'}"></textarea></label><button class="primary">${I('send', 16)} ${shop ? 'Send reply' : 'Send message'}</button></form></section>`;
 }
 function queueDisplay() {
