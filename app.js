@@ -334,7 +334,7 @@ function chatBox(shop, head) {
 }
 function queueDisplay() {
   const col = (s, icon, label) => { const list = (D.queue || []).filter(t => t.status === s); return `<section class="panel display-column"><h2>${I(icon, 28)} ${label}</h2>${list.length ? `<ul>${list.map(t => `<li class="display-ticket ${s}">${no(t.ticket_no)}</li>`).join('')}</ul>` : '<p>No tickets</p>'}</section>`; };
-  return `<main class="queue-display"><header class="display-header"><img src="wash-and-dip-logo.jpeg" alt="Wash &amp; Dip Autodetailing" width="1024" height="1024"><div class="display-title"><h1>Live queue</h1><p>${state.offline ? esc(state.offline) : 'Updates every 10 seconds'}</p></div><a class="outline" href="?">Back to booking</a></header>
+  return `<main class="queue-display"><header class="display-header"><img src="wash-and-dip-logo.jpeg" alt="Wash &amp; Dip Autodetailing" width="1024" height="1024"><div class="display-title"><h1>Live queue</h1><p>${state.offline ? esc(state.offline) : 'Updates every 10 seconds'}</p></div><div class="display-actions"><a class="outline" href="?">Back to booking</a>${ready && !user ? '<a class="primary" href="?page=team">Sign in</a>' : ''}</div></header>
   <div class="display-columns">${col('waiting', 'car', 'Waiting')}${col('washing', 'drops', 'In service')}${col('ready', 'check', 'Ready for pickup')}</div></main>`;
 }
 
